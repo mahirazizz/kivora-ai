@@ -1,16 +1,10 @@
-import { db } from "../config/database.js";
-import { AppError } from "../middleware/error.middleware.js";
-import type {
-  AuthResponse,
-  LoginRequest,
-  RegisterRequest,
-} from "../types/auth.types.js";
-import { generateToken } from "../utils/jwt.js";
-import { comparePassword, hashPassword } from "../utils/password.js";
+import { db } from '../config/database.js';
+import { AppError } from '../middleware/error.middleware.js';
+import type { AuthResponse, LoginRequest, RegisterRequest } from '../types/auth.types.js';
+import { generateToken } from '../utils/jwt.js';
+import { comparePassword, hashPassword } from '../utils/password.js';
 
-export async function registerUser(
-  input: RegisterRequest
-): Promise<AuthResponse> {
+export async function registerUser(input: RegisterRequest): Promise<AuthResponse> {
   const email = input.email.trim().toLowerCase();
 
   const existingUser = await db.user.findUnique({
@@ -20,11 +14,7 @@ export async function registerUser(
   });
 
   if (existingUser) {
-    throw new AppError(
-      "Email already registered",
-      "EMAIL_EXISTS",
-      409
-    );
+    throw new AppError('Email already registered', 'EMAIL_EXISTS', 409);
   }
 
   const passwordHash = await hashPassword(input.password);
@@ -47,9 +37,7 @@ export async function registerUser(
   };
 }
 
-export async function loginUser(
-  input: LoginRequest
-): Promise<AuthResponse> {
+export async function loginUser(input: LoginRequest): Promise<AuthResponse> {
   const email = input.email.trim().toLowerCase();
 
   const user = await db.user.findUnique({
@@ -59,24 +47,13 @@ export async function loginUser(
   });
 
   if (!user) {
-    throw new AppError(
-      "Invalid credentials",
-      "INVALID_CREDENTIALS",
-      401
-    );
+    throw new AppError('Invalid credentials', 'INVALID_CREDENTIALS', 401);
   }
 
-  const isPasswordValid = await comparePassword(
-    input.password,
-    user.passwordHash
-  );
+  const isPasswordValid = await comparePassword(input.password, user.passwordHash);
 
   if (!isPasswordValid) {
-    throw new AppError(
-      "Invalid credentials",
-      "INVALID_CREDENTIALS",
-      401
-    );
+    throw new AppError('Invalid credentials', 'INVALID_CREDENTIALS', 401);
   }
 
   const token = generateToken(user.id);
@@ -104,11 +81,7 @@ export async function getCurrentUser(userId: string) {
   });
 
   if (!user) {
-    throw new AppError(
-      "User not found",
-      "USER_NOT_FOUND",
-      404
-    );
+    throw new AppError('User not found', 'USER_NOT_FOUND', 404);
   }
 
   return user;

@@ -23,3 +23,20 @@ export interface AnalyticsStats {
   engagementRate: number;
   recentEvents: AnalyticsEvent[];
 }
+
+// Used by AnalyticsService.getProjectAnalytics
+export interface AnalyticsSummary {
+  views: number;
+  interactions: number;
+  ctaClicks: number;
+  engagementRate: number;
+  regenerations: number;
+}
+
+// Used by AnalyticsService.getRecentEvents
+export interface RecentEvent {
+  id: string;
+  eventType: string;
+  metadata: Record<string, unknown> | null;
+  createdAt: Date;
+}

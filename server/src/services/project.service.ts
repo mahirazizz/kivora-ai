@@ -1,5 +1,3 @@
-import { Status } from '@prisma/client';
-
 import { db } from '../config/database.js';
 import { AppError } from '../middleware/error.middleware.js';
 import type { ProjectCreateRequest, ProjectUpdateRequest } from '../types/project.types.js';
@@ -13,7 +11,7 @@ export class ProjectService {
         description: input.description.trim(),
         audience: input.audience,
         tone: input.tone,
-        status: Status.DRAFT,
+        status: 'DRAFT',
       },
     });
 
@@ -112,3 +110,10 @@ export class ProjectService {
     });
   }
 }
+
+// Named function exports used by project.controller
+export const createProject = ProjectService.createProject.bind(ProjectService);
+export const getProjects = ProjectService.getProjects.bind(ProjectService);
+export const getProject = ProjectService.getProject.bind(ProjectService);
+export const updateProject = ProjectService.updateProject.bind(ProjectService);
+export const deleteProject = ProjectService.deleteProject.bind(ProjectService);

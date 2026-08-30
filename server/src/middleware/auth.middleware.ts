@@ -5,7 +5,9 @@ import { errorResponse } from '../utils/apiResponse.js';
 declare global {
   namespace Express {
     interface Request {
-      userId?: string;
+      user?: {
+        userId: string;
+      };
     }
   }
 }
@@ -19,7 +21,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
     }
 
     const payload = verifyToken(token);
-    req.userId = payload.userId;
+    req.user = { userId: payload.userId };
     next();
   } catch (_error) {
     return res.status(401).json(errorResponse('Invalid or expired token', 'INVALID_TOKEN'));

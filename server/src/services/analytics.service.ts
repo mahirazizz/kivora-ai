@@ -1,9 +1,6 @@
-import { prisma } from "../config/database.js";
-import type { AnalyticsEventInput } from "../schemas/analytics.schema.js";
-import type {
-  AnalyticsSummary,
-  RecentEvent,
-} from "../types/analytics.types.js";
+import { prisma } from '../config/database.js';
+import type { AnalyticsEventInput } from '../schemas/analytics.schema.js';
+import type { AnalyticsSummary, RecentEvent } from '../types/analytics.types.js';
 
 export class AnalyticsService {
   static async trackEvent(data: AnalyticsEventInput) {
@@ -11,42 +8,28 @@ export class AnalyticsService {
       data: {
         projectId: data.projectId,
         eventType: data.eventType,
-        metadata: data.metadata ?? {},
+        metadata: (data.metadata ?? {}) as object,
       },
     });
   }
 
-  static async getProjectAnalytics(
-    projectId: string
-  ): Promise<AnalyticsSummary> {
+  static async getProjectAnalytics(projectId: string): Promise<AnalyticsSummary> {
     const events = await prisma.analyticsEvent.findMany({
       where: {
         projectId,
       },
     });
 
-    const views = events.filter(
-      (event) => event.eventType === "VIEW"
-    ).length;
+    const views = events.filter((event) => event.eventType === 'VIEW').length;
 
-    const interactions = events.filter(
-      (event) => event.eventType === "INTERACTION"
-    ).length;
+    const interactions = events.filter((event) => event.eventType === 'INTERACTION').length;
 
-    const ctaClicks = events.filter(
-      (event) => event.eventType === "CTA_CLICK"
-    ).length;
+    const ctaClicks = events.filter((event) => event.eventType === 'CTA_CLICK').length;
 
-    const regenerations = events.filter(
-      (event) => event.eventType === "REGENERATE"
-    ).length;
+    const regenerations = events.filter((event) => event.eventType === 'REGENERATE').length;
 
     const engagementRate =
-      views > 0
-        ? Number(
-            (((interactions + ctaClicks) / views) * 100).toFixed(1)
-          )
-        : 0;
+      views > 0 ? Number((((interactions + ctaClicks) / views) * 100).toFixed(1)) : 0;
 
     return {
       views,
@@ -57,16 +40,13 @@ export class AnalyticsService {
     };
   }
 
-  static async getRecentEvents(
-    projectId: string,
-    limit = 20
-  ): Promise<RecentEvent[]> {
+  static async getRecentEvents(projectId: string, limit = 20): Promise<RecentEvent[]> {
     const events = await prisma.analyticsEvent.findMany({
       where: {
         projectId,
       },
       orderBy: {
-        createdAt: "desc",
+        createdAt: 'desc',
       },
       take: limit,
     });

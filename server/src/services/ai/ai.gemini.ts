@@ -1,14 +1,18 @@
 import { GoogleGenerativeAI, GenerativeModel } from '@google/generative-ai';
 import { env } from '../../config/env.js';
-import { GeneratedExperience } from '../../schemas/project.schema.js';
-import { AIGenerateInput, AIRegenerateInput, AIProvider } from './ai.types.js';
+import type {
+  AIGenerateInput,
+  AIRegenerateInput,
+  AIProvider,
+  GeneratedExperienceShape,
+} from './ai.types.js';
 
 export class GeminiAIProvider implements AIProvider {
   private model: GenerativeModel;
 
   constructor() {
     if (!env.geminiApiKey) {
-      throw new Error('GEMINI_API_KEY is required for Gemini AI provider');
+      throw new Error('AI_API_KEY is required for Gemini AI provider');
     }
 
     const genAI = new GoogleGenerativeAI(env.geminiApiKey);
@@ -23,16 +27,14 @@ export class GeminiAIProvider implements AIProvider {
     });
   }
 
-  async generateExperience(input: AIGenerateInput): Promise<GeneratedExperience> {
+  async generateExperience(input: AIGenerateInput): Promise<GeneratedExperienceShape> {
     try {
       const prompt = this.buildPrompt(input);
 
-      // Call Gemini API
       const result = await this.model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
 
-      // Parse and validate the response
       return this.parseResponse(text, input.audience);
     } catch (error) {
       console.error('Gemini generation error:', error);
@@ -44,16 +46,14 @@ export class GeminiAIProvider implements AIProvider {
     }
   }
 
-  async regenerateExperience(input: AIRegenerateInput): Promise<GeneratedExperience> {
+  async regenerateExperience(input: AIRegenerateInput): Promise<GeneratedExperienceShape> {
     try {
       const prompt = this.buildRegeneratePrompt(input);
 
-      // Call Gemini API
       const result = await this.model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
 
-      // Parse and validate the response
       return this.parseResponse(text, input.audience);
     } catch (error) {
       console.error('Gemini regeneration error:', error);
@@ -119,16 +119,13 @@ export class GeminiAIProvider implements AIProvider {
     return prompt;
   }
 
-  private parseResponse(text: string, defaultAudience: string): GeneratedExperience {
+  private parseResponse(text: string, defaultAudience: string): GeneratedExperienceShape {
     try {
-      // Try to find JSON in the response (in case the model added extra text)
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       const jsonStr = jsonMatch ? jsonMatch[0] : text;
 
-      // Parse the JSON
       const parsed = JSON.parse(jsonStr);
 
-      // Validate required fields
       if (
         !parsed.headline ||
         !parsed.subheadline ||
@@ -139,12 +136,10 @@ export class GeminiAIProvider implements AIProvider {
         throw new Error('Missing required fields in AI response');
       }
 
-      // Ensure benefits is an array
       if (!Array.isArray(parsed.benefits) || parsed.benefits.length === 0) {
         throw new Error('Benefits must be a non-empty array');
       }
 
-      // Return validated experience
       return {
         headline: parsed.headline.trim(),
         subheadline: parsed.subheadline.trim(),
@@ -156,8 +151,6 @@ export class GeminiAIProvider implements AIProvider {
     } catch (error) {
       console.error('Failed to parse Gemini response:', error);
       console.error('Raw response:', text);
-
-      // If parsing fails, throw a clear error
       throw {
         statusCode: 500,
         message: 'AI returned invalid response format. Please try again.',

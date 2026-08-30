@@ -1,4 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
+
+export class AppError extends Error {
+  constructor(
+    public readonly message: string,
+    public readonly code: string,
+    public readonly statusCode: number = 500
+  ) {
+    super(message);
+    this.name = 'AppError';
+  }
+}
 import { Prisma } from '@prisma/client';
 import { errorResponse } from '../utils/apiResponse.js';
 import { env } from '../config/env.js';

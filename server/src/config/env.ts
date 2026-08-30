@@ -9,7 +9,8 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL || 'file:./dev.db',
   jwtSecret: process.env.JWT_SECRET || 'default-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  // Fix: Use the correct variable name from .env
+  geminiApiKey: process.env.AI_API_KEY || '', // Changed from GEMINI_API_KEY to AI_API_KEY
   aiModel: process.env.AI_MODEL || 'gemini-1.5-flash',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 } as const;
@@ -20,6 +21,7 @@ console.log(`   PORT: ${env.port}`);
 console.log(`   NODE_ENV: ${env.nodeEnv}`);
 console.log(`   Gemini API Key: ${env.geminiApiKey ? '✅ Set' : '❌ Not set'}`);
 console.log(`   AI Model: ${env.aiModel}`);
+console.log(`   Database: ${env.databaseUrl ? '✅ Set' : '❌ Not set'}`);
 
 // Validate required env vars
 if (!env.jwtSecret || env.jwtSecret === 'default-secret-change-me') {
@@ -27,5 +29,5 @@ if (!env.jwtSecret || env.jwtSecret === 'default-secret-change-me') {
 }
 
 if (!env.geminiApiKey) {
-  console.warn('⚠️  WARNING: GEMINI_API_KEY is not set. AI generation will not work!');
+  console.warn('⚠️  WARNING: AI_API_KEY is not set. AI generation will not work!');
 }

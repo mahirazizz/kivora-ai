@@ -1,9 +1,13 @@
-import { GeneratedExperience } from '../../schemas/project.schema';
-import { AIGenerateInput, AIRegenerateInput, AIProvider } from './ai.types';
+import type {
+  AIGenerateInput,
+  AIRegenerateInput,
+  AIProvider,
+  GeneratedExperienceShape,
+} from './ai.types';
 
-const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => {
-  const experiences: Record<string, GeneratedExperience> = {
-    'smartwatch': {
+const generateMockExperience = (input: AIGenerateInput): GeneratedExperienceShape => {
+  const experiences: Record<string, GeneratedExperienceShape> = {
+    smartwatch: {
       headline: 'Move Smarter. Live Stronger.',
       subheadline: 'Technology designed around your everyday life.',
       benefits: ['Long-lasting battery', 'Built-in GPS', 'Advanced fitness tracking'],
@@ -11,7 +15,7 @@ const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => 
       visualStyle: 'modern',
       audience: input.audience,
     },
-    'coffee': {
+    coffee: {
       headline: 'Brew Better. Start Stronger.',
       subheadline: 'Coffee crafted for the modern pace of life.',
       benefits: ['100% sustainable beans', 'Rich, smooth flavor', 'Ready in minutes'],
@@ -19,7 +23,7 @@ const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => 
       visualStyle: 'bold',
       audience: input.audience,
     },
-    'fitness': {
+    fitness: {
       headline: 'Your Fitness Journey Starts Here',
       subheadline: 'Smart technology for a healthier you.',
       benefits: ['Personalized workouts', 'Real-time feedback', 'Progress tracking'],
@@ -27,7 +31,7 @@ const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => 
       visualStyle: 'creative',
       audience: input.audience,
     },
-    'travel': {
+    travel: {
       headline: 'Adventure Awaits. Discover More.',
       subheadline: 'Plan your next journey with AI-powered recommendations.',
       benefits: ['Personalized itineraries', 'Hidden gem finder', 'Budget-friendly options'],
@@ -37,11 +41,10 @@ const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => 
     },
   };
 
-  // Try to match based on keywords in the product name/description
   const lowerName = input.productName.toLowerCase();
   const lowerDesc = input.productDescription.toLowerCase();
 
-  let key = 'default';
+  let key = 'smartwatch';
   if (lowerName.includes('watch') || lowerName.includes('track') || lowerDesc.includes('smart')) {
     key = 'smartwatch';
   } else if (lowerName.includes('coffee') || lowerDesc.includes('brew')) {
@@ -52,7 +55,6 @@ const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => 
     key = 'travel';
   }
 
-  // Return a copy with the correct audience
   const experience = experiences[key] || experiences['smartwatch'];
   return {
     ...experience,
@@ -61,16 +63,14 @@ const generateMockExperience = (input: AIGenerateInput): GeneratedExperience => 
 };
 
 export class MockAIProvider implements AIProvider {
-  async generateExperience(input: AIGenerateInput): Promise<GeneratedExperience> {
-    // Simulate AI processing delay
-    await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+  async generateExperience(input: AIGenerateInput): Promise<GeneratedExperienceShape> {
+    await new Promise((resolve) => setTimeout(resolve, 1500 + Math.random() * 1000));
     return generateMockExperience(input);
   }
 
-  async regenerateExperience(input: AIRegenerateInput): Promise<GeneratedExperience> {
-    // Simulate AI processing delay
-    await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
-    
+  async regenerateExperience(input: AIRegenerateInput): Promise<GeneratedExperienceShape> {
+    await new Promise((resolve) => setTimeout(resolve, 1500 + Math.random() * 1000));
+
     const result = generateMockExperience({
       productName: input.productName,
       productDescription: input.productDescription,
@@ -78,7 +78,6 @@ export class MockAIProvider implements AIProvider {
       tone: input.tone,
     });
 
-    // Modify slightly for regeneration
     const variations = {
       headline: [
         'Transform Your World Today',
@@ -97,15 +96,16 @@ export class MockAIProvider implements AIProvider {
       ],
     };
 
-    // Occasionally change the headline and subheadline for variety
     if (Math.random() > 0.5) {
       result.headline = variations.headline[Math.floor(Math.random() * variations.headline.length)];
     }
     if (Math.random() > 0.5) {
-      result.subheadline = variations.subheadline[Math.floor(Math.random() * variations.subheadline.length)];
+      result.subheadline =
+        variations.subheadline[Math.floor(Math.random() * variations.subheadline.length)];
     }
     if (Math.random() > 0.3) {
-      const benefitSet = variations.benefits[Math.floor(Math.random() * variations.benefits.length)];
+      const benefitSet =
+        variations.benefits[Math.floor(Math.random() * variations.benefits.length)];
       result.benefits = benefitSet;
     }
 
